@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Celestial Elite premium citizen profile records",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique user UID from Firebase Auth"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the space citizen"
+        },
+        "username": {
+          "type": "string",
+          "description": "Handles for stellar communication"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Avatar image URL"
+        },
+        "title": {
+          "type": "string",
+          "description": "Professional cosmic rank/title"
+        },
+        "rank": {
+          "type": "string",
+          "description": "Social priority indicator class"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Stardust rating index (0.00 to 10.00)"
+        },
+        "orbitalCoordinates": {
+          "type": "string",
+          "description": "Designated orbital anchor coordinate"
+        },
+        "vesselName": {
+          "type": "string",
+          "description": "Name of primary yacht/vesel"
+        },
+        "citizenship": {
+          "type": "string",
+          "description": "Sector federation nationality"
+        },
+        "streak": {
+          "type": "number",
+          "description": "Consecutive active system cycles"
+        },
+        "bookmarks": {
+          "type": "array",
+          "description": "Array of saved post IDs"
+        }
+      },
+      "required": ["id", "name", "username"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Citizen records directory mapped by Firebase Auth UID"
+    }
+  }
+}

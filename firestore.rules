@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Pillar 1: Global Safety Net (Strict Default Deny Catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Basic Identity & Parameter Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Pillar 2: Validation Blueprint (Strict structural and type validation helper)
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.name is string && data.name.size() <= 100
+          && data.username is string && data.username.size() <= 50
+          && (!('title' in data) || (data.title is string && data.title.size() <= 100))
+          && (!('rank' in data) || (data.rank is string && data.rank.size() <= 100))
+          && (!('rating' in data) || (data.rating is number && data.rating >= 0.0 && data.rating <= 10.0))
+          && (!('orbitalCoordinates' in data) || (data.orbitalCoordinates is string && data.orbitalCoordinates.size() <= 100))
+          && (!('vesselName' in data) || (data.vesselName is string && data.vesselName.size() <= 100))
+          && (!('citizenship' in data) || (data.citizenship is string && data.citizenship.size() <= 100))
+          && (!('streak' in data) || (data.streak is int && data.streak >= 0))
+          && (!('bookmarks' in data) || (data.bookmarks is list && data.bookmarks.size() <= 500));
+    }
+
+    // -------------------------------------------------------------
+    // Users Collection match rules block
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      // Allow authenticated elite citizens to read other members' profiles
+      allow read: if isSignedIn();
+      
+      // Allow only the owner to register or modify their own profile data
+      allow create: if isOwner(userId) 
+                    && isValidId(userId)
+                    && isValidUser(incoming())
+                    && incoming().id == userId;
+
+      // Pillar 4 & 5: Action-based updates and total array guarding
+      allow update: if isOwner(userId)
+                    && isValidId(userId)
+                    && isValidUser(incoming())
+                    // Pillar 12: Immortal fields integrity check
+                    && incoming().id == existing().id 
+                    && (
+                      // Action Edit Profile: allowed field list selection
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'name', 'username', 'title', 'rank', 'rating', 
+                        'orbitalCoordinates', 'vesselName', 'citizenship', 
+                        'streak', 'bookmarks'
+                      ])
+                    );
+
+      // System-only protection: block manual profile deletions
+      allow delete: if false;
+    }
+  }
+}

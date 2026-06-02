@@ -1,0 +1,8 @@
+{
+  "name": "Celestial Elite",
+  "description": "A premium space-inspired social platform for the orbital elite, featuring a planetary exploration interface, interactive direct messaging, live breakthrough telemetry, and vertical orbital feeds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
